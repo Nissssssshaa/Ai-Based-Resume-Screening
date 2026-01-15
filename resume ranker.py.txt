@@ -1,0 +1,46 @@
+# ===============================
+# AI-Based Resume Screening System
+# ===============================
+
+import nltk
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Download stopwords
+nltk.download('stopwords')
+from nltk.corpus import stopwords
+
+# Sample resumes (you can replace with file input later)
+resumes = [
+    "I am a computer science student skilled in Python, Machine Learning, and Data Science",
+    "Experienced software developer with knowledge of Java, SQL, and web development",
+    "AI enthusiast with experience in Python, NLP, and deep learning projects"
+]
+
+# Job description
+job_description = "Looking for a candidate with skills in Python, Machine Learning, and AI"
+
+# Combine resumes and job description
+documents = resumes + [job_description]
+
+# Create TF-IDF Vectorizer
+vectorizer = TfidfVectorizer(stop_words=stopwords.words('english'))
+
+# Convert text to TF-IDF vectors
+tfidf_matrix = vectorizer.fit_transform(documents)
+
+# Calculate cosine similarity
+similarity_scores = cosine_similarity(
+    tfidf_matrix[-1],   # job description vector
+    tfidf_matrix[:-1]   # resume vectors
+)
+
+# Display ranking
+print("Resume Ranking Based on Job Description:\n")
+
+for i, score in enumerate(similarity_scores[0]):
+    print(f"Resume {i+1} Similarity Score: {score:.2f}")
+
+# Best resume
+best_resume = similarity_scores.argmax() + 1
+print(f"\nBest Matched Resume: Resume {best_resume}")
